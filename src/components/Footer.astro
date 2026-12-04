@@ -2,6 +2,8 @@
 import Container from "@components/Container.astro";
 import { SITE } from "@consts";
 import BackToTop from "@components/BackToTop.astro";
+
+const year = new Date().getUTCFullYear();
 ---
 
 <footer class="animate">
@@ -11,16 +13,17 @@ import BackToTop from "@components/BackToTop.astro";
         <BackToTop />
       </div>
     </div>
-    <div class="flex justify-between items-center">
-      <div>
-        &copy; 2025 {`|`}
+    <div class="flex justify-between items-center gap-2">
+      <div class="text-balance">
+        &copy; {year} {`|`}
         {SITE.NAME}
       </div>
-      <div class="flex flex-wrap gap-1 items-center">
+      <div id="theme-controls" hidden class="flex shrink-0 gap-1 items-center">
         <button
           id="light-theme-button"
+          type="button"
           aria-label="Light theme"
-          class="group size-8 flex items-center justify-center rounded-full"
+          class="group size-11 flex items-center justify-center rounded-full"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -47,8 +50,9 @@ import BackToTop from "@components/BackToTop.astro";
         </button>
         <button
           id="dark-theme-button"
+          type="button"
           aria-label="Dark theme"
-          class="group size-8 flex items-center justify-center rounded-full"
+          class="group size-11 flex items-center justify-center rounded-full"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -67,8 +71,9 @@ import BackToTop from "@components/BackToTop.astro";
         </button>
         <button
           id="system-theme-button"
+          type="button"
           aria-label="System theme"
-          class="group size-8 flex items-center justify-center rounded-full"
+          class="group size-11 flex items-center justify-center rounded-full"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

@@ -7,13 +7,7 @@ import { READS } from "@consts";
 import { getCollection } from "astro:content";
 import { LibraryItemType, Color } from "@types";
 
-const collection = await getCollection("reads");
-const reads = await Promise.all(
-  collection.map(async (item) => {
-    const { Content } = await item.render();
-    return { ...item, Content };
-  }),
-);
+const reads = await getCollection("reads");
 const getBadgeColor = (type: LibraryItemType): Color => {
   switch (type) {
     case LibraryItemType.BOOK:
@@ -28,6 +22,7 @@ const getBadgeColor = (type: LibraryItemType): Color => {
 
 <PageLayout title={READS.TITLE} description={READS.DESCRIPTION}>
   <Container>
+    <h1 class="sr-only">Procrastinate</h1>
     <div class="space-y-10">
       <p>
         Procrastination, when strategically applied, can enhance creativity by allowing the
@@ -51,9 +46,7 @@ const getBadgeColor = (type: LibraryItemType): Color => {
                   </p>
                 </div>
                 <p class="mt-1 truncate text-xs/5">{entry.data.author}</p>
-                <p>
-                  <Badge color={getBadgeColor(entry.data.type)} label={entry.data.type} />
-                </p>
+                <Badge color={getBadgeColor(entry.data.type)} label={entry.data.type} />
               </div>
             </li>
           ))

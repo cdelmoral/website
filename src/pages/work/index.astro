@@ -19,20 +19,18 @@ const work = await Promise.all(
 <PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
   <Container>
     <div class="space-y-10">
-      <div class="animate font-semibold text-black dark:text-white">
-        Work
-      </div>
+      <h1 class="animate font-semibold text-black dark:text-white">Work</h1>
       <ul class="flex flex-col space-y-4">
         { 
           work.map(entry => (
             <li class="animate">
-              <div class="text-sm opacity-75">
+              <div class="text-sm dark:opacity-75">
                 {dateRange(entry.data.dateStart, entry.data.dateEnd)}
               </div>
-              <div class="font-semibold text-black dark:text-white">
+              <h2 class="font-semibold text-black dark:text-white">
                 {entry.data.company}
-              </div>
-              <div class="text-sm opacity-75">
+              </h2>
+              <div class="text-sm dark:opacity-75">
                 {entry.data.role}
               </div>
               <article>
@@ -42,10 +40,6 @@ const work = await Promise.all(
           ))
         }
       </ul>
-<!-- 
-      <ul class="animate flex flex-col gap-4">
-
-      </ul> -->
     </div>
   </Container>
 </PageLayout>
