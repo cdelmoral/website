@@ -52,6 +52,7 @@ figcaption { margin-top: 8px; }
 .annotation { display: none; color: var(--muted); font-size: .9rem; }
 [data-variant=B] .annotation { display: block; margin-block: 4px; }
 .author { color: var(--muted); font-size: .9rem; }
+.collection-intro { max-width: 64ch; margin-bottom: 24px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
 .tools label { display: flex; align-items: center; gap: 8px; }
 button, select { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--rule); min-width: 44px; min-height: 44px; padding-inline: 8px; }
@@ -118,6 +119,7 @@ button, select { font: inherit; color: inherit; background: var(--paper); border
 <section class="collection" id="procrastinate">
 <h2>Procrastinate</h2>
 <div>
+  <p class="collection-intro">Procrastination, when strategically applied, can enhance creativity by allowing the subconscious mind additional time to incubate ideas and form novel associations before conscious execution.</p>
   <div class="tools" hidden>
     <label>Type <select id="type"><option value="all">All</option><option value="book">Books</option><option value="blog">Articles</option><option value="video">Videos</option></select></label>
     <button id="random" type="button">Random discovery</button>
