@@ -1,0 +1,74 @@
+---
+import { generateMengerSponge } from "../lib/specimen/menger";
+import { renderOrthographic } from "../lib/specimen/orthographic";
+
+const depth = 2;
+const { cubeCount, faces } = generateMengerSponge(depth);
+const { width, height, paths } = renderOrthographic(faces);
+---
+
+<figure>
+  <div class="plot">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      role="img"
+      aria-label="An orange cube perforated by square tunnels"
+      set:html={paths}
+    />
+  </div>
+  <figcaption class="text-muted">
+    <div class="editorial-label">
+      <strong class="text-ink">Specimen · Menger sponge</strong><br />
+      Depth {depth} · {cubeCount} retained cubes · scale ⅓ per subdivision
+    </div>
+    <p>Remove the center and six face centers at each subdivision to open tunnels through the cube.</p>
+  </figcaption>
+</figure>
+
+<style>
+  .plot {
+    display: grid;
+    place-items: center;
+    background-image: radial-gradient(var(--rule) 0.8px, transparent 0.8px);
+    background-size: var(--space-2) var(--space-2);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+  }
+
+  svg :global(path) {
+    stroke: var(--paper);
+    stroke-width: 0.55;
+    stroke-linejoin: round;
+  }
+
+  /* Shading palette from the approved Menger sponge artwork. */
+  svg :global(.tone-0) { fill: #832f1b; }
+  svg :global(.tone-1) { fill: #a33c22; }
+  svg :global(.tone-2) { fill: #c54a27; }
+  svg :global(.tone-3) { fill: #de582d; }
+  svg :global(.tone-4) { fill: #ed713c; }
+  svg :global(.tone-5) { fill: #fa9256; }
+
+  figcaption {
+    margin-top: var(--space-1);
+  }
+
+  p {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 40rem) {
+    svg {
+      max-width: calc(230px * 480 / 350);
+    }
+  }
+</style>
