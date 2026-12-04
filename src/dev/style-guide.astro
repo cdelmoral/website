@@ -5,7 +5,7 @@ import EditorialSplit from "@components/EditorialSplit.astro";
 import ReadingColumn from "@components/ReadingColumn.astro";
 import RuledList from "@components/RuledList.astro";
 import ArrowCard from "@components/ArrowCard.astro";
-import SpecimenPlaceholder from "@components/SpecimenPlaceholder.astro";
+import Specimen from "@components/Specimen.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 
 const projects = (await getCollection("projects")).filter(({ data }) => !data.draft);
@@ -38,7 +38,7 @@ const excerpt = apexlogs.body
             <li><span class="bg-figure"></span>Figure accent</li>
           </ul>
         </div>
-        <SpecimenPlaceholder />
+        <Specimen />
       </EditorialSplit>
       <section aria-labelledby="projects-heading">
         <h2 class="editorial-title mb-editorial-2" id="projects-heading">Projects</h2>

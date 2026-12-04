@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ launchOptions: { args: ["--disable-webgl"] } });
+
 test.describe("editorial homepage without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`renders the introduction and placeholder in ${colorScheme}`, async ({ page }) => {
+    test(`renders the introduction and Menger sponge in ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/");
@@ -13,7 +15,15 @@ test.describe("editorial homepage without JavaScript", () => {
         "I'm a Senior Software Engineer at Science Exchange, where I design, architect, and maintain the cloud-based software that powers our R&D marketplace.",
         { exact: true },
       );
-      const specimen = page.getByRole("img", { name: "Wireframe of a tilted torus" });
+      const specimen = page.getByRole("img", {
+        name: "An orange cube perforated by square tunnels",
+      });
+      const caption = page.locator("figcaption");
+      await expect(caption).toContainText("Menger sponge");
+      await expect(caption).toContainText("Depth 2 · 400 retained cubes · scale ⅓ per subdivision");
+      await expect(caption).toContainText(
+        "Remove the center and six face centers at each subdivision to open tunnels through the cube.",
+      );
       await expect(name).toBeVisible();
       await expect(opening).toBeVisible();
       await expect(specimen).toBeVisible();
@@ -34,12 +44,18 @@ test.describe("editorial homepage without JavaScript", () => {
         );
       }
 
-      await page.setViewportSize({ width: 320, height: 700 });
+      for (const width of [1440, 768, 641, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(specimen).toBeVisible();
+        await expect(caption).toBeVisible();
+        const bounds = (await specimen.boundingBox())!;
+        expect(bounds.width / bounds.height).toBeCloseTo(480 / 350, 2);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
       const introLink = (await page.getByRole("link", { name: "Flickr" }).boundingBox())!;
       expect((await specimen.boundingBox())!.y).toBeGreaterThanOrEqual(
         introLink.y + introLink.height,
       );
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText([
         "01 Home",
         "02 Projects",
