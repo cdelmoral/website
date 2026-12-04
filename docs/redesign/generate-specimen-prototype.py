@@ -4,6 +4,7 @@ from itertools import combinations
 from math import cos, pi, sin
 from pathlib import Path
 import re
+import sys
 
 
 def trefoil(p, q, major_radius, tube_radius, samples):
@@ -98,6 +99,11 @@ plates = [
          "Two lobes traced by a single trajectory in the x–z plane", .9)),
 ]
 
+fractals = "--fractals" in sys.argv
+if fractals:
+    from fractal_specimen_prototype import fractal_plates
+    plates = fractal_plates()
+
 folder = Path(__file__).resolve().parent
 page = (folder / "homepage-site-status-prototype.html").read_text()
 page = page.replace("Homepage site status prototype", "Launch specimen prototype")
@@ -112,7 +118,7 @@ for key, name, parameters, caption, plot in plates:
       </figcaption>
     </figure>""")
     figure = figures[-1].encode()
-    print(f"{name}: SVG {len(plot.encode())} bytes, figure gzip {len(compress(figure, mtime=0))} bytes")
+    print(f"{name}: markup {len(plot.encode())} bytes, figure gzip {len(compress(figure, mtime=0))} bytes")
 
 page = re.sub(r'<figure id="specimen">.*?</figure>', lambda _: '<div class="specimens">' + "\n".join(figures) + '</div>', page, flags=re.S)
 page = page.replace("</style>", """
@@ -176,4 +182,15 @@ page = re.sub(r'<aside class="prototype".*?</script>', lambda _: f"""<aside clas
     root.dataset.theme = getComputedStyle(root).colorScheme === 'dark' ? 'light' : 'dark';
   }});
 </script>""", page, flags=re.S)
-(folder / "first-specimen-prototype.html").write_text(page)
+if fractals:
+    page = page.replace("</style>", """
+.plot img{height:auto}
+.plot .tone-0{fill:#832f1b}
+.plot .tone-1{fill:#a33c22}
+.plot .tone-2{fill:#c54a27}
+.plot .tone-3{fill:#de582d}
+.plot .tone-4{fill:#ed713c}
+.plot .tone-5{fill:#fa9256}
+.plot path[class^=tone-]{stroke:var(--paper);stroke-width:.55;stroke-linejoin:round}
+</style>""")
+(folder / ("fractal-specimen-prototype.html" if fractals else "first-specimen-prototype.html")).write_text(page)
