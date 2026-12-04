@@ -1,57 +1,107 @@
 ---
+import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
-import Badge from "@components/Badge.astro";
+import RuledList from "@components/RuledList.astro";
 import { READS } from "@consts";
-import { getCollection } from "astro:content";
-import { LibraryItemType, Color } from "@types";
+import { LibraryItemType } from "@types";
 
-const reads = await getCollection("reads");
-const getBadgeColor = (type: LibraryItemType): Color => {
-  switch (type) {
-    case LibraryItemType.BOOK:
-      return Color.BLUE;
-    case LibraryItemType.BLOG:
-      return Color.PURPLE;
-    case LibraryItemType.VIDEO:
-      return Color.RED;
-  }
+const mixedOrder = [
+  "factfulness",
+  "get-that-job-at-google",
+  "heritage-of-kumiko-crafts",
+  "momo",
+  "go-proverbs",
+  "origin-story",
+  "how-to-build-an-agent",
+  "the-lord-of-the-rings",
+  "software-developer-unicode",
+  "the-next-one-hundred-years",
+  "watchmen",
+];
+const ranks = new Map(mixedOrder.map((slug, index) => [slug, index]));
+const reads = (await getCollection("reads")).sort((a, b) =>
+  (ranks.get(a.slug) ?? mixedOrder.length) - (ranks.get(b.slug) ?? mixedOrder.length) ||
+  a.slug.localeCompare(b.slug),
+);
+const labels = {
+  [LibraryItemType.BOOK]: "Book",
+  [LibraryItemType.BLOG]: "Article",
+  [LibraryItemType.VIDEO]: "Video",
 };
 ---
 
 <PageLayout title={READS.TITLE} description={READS.DESCRIPTION}>
-  <Container compact>
-    <h1 class="sr-only">Procrastinate</h1>
-    <div class="space-y-10">
-      <p>
-        Procrastination, when strategically applied, can enhance creativity by allowing the
-        subconscious mind additional time to incubate ideas and form novel associations before
-        conscious execution.
-      </p>
-      <ul class="flex flex-col space-y-4">
-        {
-          reads.map((entry) => (
-            <li class="animate flex gap-x-4">
-              <div class="flex-auto max-w-full">
-                <div class="flex items-center gap-2">
-                  <p class="text-sm/6 font-semibold">
-                    {entry.data.url ? (
-                      <Link href={entry.data.url} external>
-                        {entry.data.title}
-                      </Link>
-                    ) : (
-                      <>{entry.data.title}</>
-                    )}
-                  </p>
-                </div>
-                <p class="mt-1 truncate text-xs/5">{entry.data.author}</p>
-                <Badge color={getBadgeColor(entry.data.type)} label={entry.data.type} />
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+  <Container>
+    <h1 class="editorial-title mb-editorial-3">Procrastinate</h1>
+    <p class="intro mb-editorial-3">
+      Procrastination, when strategically applied, can enhance creativity by allowing the
+      subconscious mind additional time to incubate ideas and form novel associations before
+      conscious execution.
+    </p>
+    <RuledList>
+      {
+        reads.map(({ data }) => (
+          <li class="discovery" data-discovery>
+            <span class="editorial-label text-muted">{labels[data.type]}</span>
+            <span>
+              {data.url ? <Link href={data.url} external>{data.title}</Link> : data.title}
+            </span>
+            <span class="author text-muted">{data.author}</span>
+          </li>
+        ))
+      }
+    </RuledList>
   </Container>
 </PageLayout>
+
+<style>
+  .intro {
+    max-width: 66ch;
+  }
+
+  .discovery {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 2fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    padding-block: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .author {
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 40rem) {
+    .discovery {
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+    }
+
+    .author {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  function shuffleDiscoveries() {
+    const first = document.querySelector("[data-discovery]");
+    const list = first?.parentElement;
+    if (!list) return;
+
+    const entries = Array.from(list.children);
+    for (let index = entries.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [entries[index], entries[other]] = [entries[other], entries[index]];
+    }
+    list.append(...entries);
+  }
+
+  document.addEventListener("astro:page-load", shuffleDiscoveries);
+  window.addEventListener("pageshow", (event) => {
+    // Astro's page-load event does not fire when the browser restores a cached document.
+    if (event.persisted) shuffleDiscoveries();
+  });
+</script>
