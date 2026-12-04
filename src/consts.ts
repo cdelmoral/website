@@ -26,15 +26,15 @@ export const PROJECTS: Metadata = {
 
 export const SOCIALS: Socials = [
   {
-    NAME: "github",
+    NAME: "GitHub",
     HREF: "https://github.com/cdelmoral",
   },
   {
-    NAME: "linkedin",
+    NAME: "LinkedIn",
     HREF: "https://www.linkedin.com/in/cdelmoralronda",
   },
   {
-    NAME: "flickr",
+    NAME: "Flickr",
     HREF: "https://flickr.com/photos/cdelmoral",
   },
 ];

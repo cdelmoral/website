@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "preview:network": "astro preview --host",
     "astro": "astro",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/lint-editorial-colors.mjs",
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {

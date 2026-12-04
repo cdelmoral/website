@@ -8,6 +8,21 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        paper: "var(--paper)",
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        rule: "var(--rule)",
+        accent: "var(--accent)",
+        figure: "var(--figure)",
+      },
+      spacing: {
+        "editorial-1": "var(--space-1)",
+        "editorial-2": "var(--space-2)",
+        "editorial-3": "var(--space-3)",
+        "editorial-4": "var(--space-4)",
+        "editorial-5": "var(--space-5)",
+      },
       fontFamily: {
         sans: ["Inter", ...defaultTheme.fontFamily.sans],
         serif: ["Lora", ...defaultTheme.fontFamily.serif],
