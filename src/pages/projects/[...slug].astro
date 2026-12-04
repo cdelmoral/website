@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
+import ReadingColumn from "@components/ReadingColumn.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime } from "@lib/utils";
@@ -27,17 +28,17 @@ const { Content } = await project.render();
     <div class="animate">
       <BackToPrev href="/projects"> Back to projects </BackToPrev>
     </div>
-    <div class="space-y-1 my-10">
+    <div class="space-y-2 my-editorial-4">
       <div class="animate flex items-center gap-1.5">
-        <div class="font-base text-sm">
+        <div class="editorial-label text-muted">
           <FormattedDate date={project.data.date} />
         </div>
         &bull;
-        <div class="font-base text-sm">
+        <div class="editorial-label text-muted">
           {readingTime(project.body)}
         </div>
       </div>
-      <h1 class="animate text-2xl font-semibold text-black dark:text-white">
+      <h1 class="animate editorial-title">
         {project.data.title}
       </h1>
       {
@@ -58,8 +59,8 @@ const { Content } = await project.render();
         )
       }
     </div>
-    <article class="animate">
+    <ReadingColumn>
       <Content />
-    </article>
+    </ReadingColumn>
   </Container>
 </PageLayout>

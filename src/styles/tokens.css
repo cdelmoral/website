@@ -1,0 +1,32 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f0eee7, #191917);
+  --ink: light-dark(#191917, #f0eee7);
+  --muted: light-dark(#5d5a53, #bcb7ad);
+  --rule: light-dark(#a6a298, #67635c);
+  --accent: light-dark(#a83313, #ff784d);
+  --figure: #ef501e;
+  /* Status indicator artwork. The accompanying text carries the meaning. */
+  --online-dot: light-dark(#278340, #64cb7d);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+
+  --display: "Mona Sans", system-ui, sans-serif;
+  --reading: Georgia, serif;
+  --label: ui-monospace, Consolas, monospace;
+  --label-size: 0.8125rem;
+}
+
+html.light { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/fonts/MonaSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}

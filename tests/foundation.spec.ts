@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  { path: "/", text: "Hola, I'm Carlos" },
+  { path: "/", text: "Senior Software Engineer" },
   { path: "/work/", text: "McDonalds" },
   { path: "/projects/", text: "apexlogs" },
   { path: "/projects/apexlogs/", text: "Building apexlogs" },
@@ -36,7 +36,7 @@ test.describe("without JavaScript", () => {
 
   test("ordinary links reach the project article and return to the index", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation").getByRole("link", { name: "projects", exact: true }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Projects", exact: true }).click();
     await page.getByRole("link", { name: /kbrd/ }).click();
     await expect(page).toHaveURL(/\/projects\/kbrd\/?$/);
     await page.getByRole("link", { name: "Back to projects" }).click();
@@ -110,7 +110,7 @@ test("theme controls and history work through repeated client swaps", async ({ p
   await page.evaluate(() => { Object.assign(window, { clientNavigation: true }); });
 
   for (const name of ["projects", "procrastinate", "projects", "procrastinate"]) {
-    await page.locator("header").getByRole("link", { name, exact: true }).click();
+    await page.locator("header").getByRole("link", { name: new RegExp(`^${name}$`, "i") }).click();
     await expect(page).toHaveURL(new RegExp(`/${name}/?$`));
     await expect(root).toHaveCSS("color-scheme", "light");
   }
@@ -138,9 +138,11 @@ test("reduced motion and keyboard navigation keep page controls usable", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.keyboard.press("Tab");
-  await expect(page.locator("header").getByRole("link", { name: "Carlos del Moral" })).toBeFocused();
+  await expect(page.locator("header").getByRole("link", { name: "cdelmoral.me", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
-  const projects = page.locator("header").getByRole("link", { name: "projects" });
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const projects = page.locator("header").getByRole("link", { name: "Projects" });
   await expect(projects).toBeFocused();
   await expect(projects).toHaveCSS("outline-style", "solid");
   await expect(projects).toHaveCSS("transition-property", "none");
@@ -154,7 +156,7 @@ test("reduced motion and keyboard navigation keep page controls usable", async (
   await backToTop.focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect(page.locator("header").getByRole("link", { name: "Carlos del Moral" })).toBeFocused();
+  await expect(page.locator("header").getByRole("link", { name: "cdelmoral.me", exact: true })).toBeFocused();
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

@@ -1,0 +1,13 @@
+<ul class="ruled-list list-none" role="list">
+  <slot />
+</ul>
+
+<style>
+  .ruled-list {
+    border-top: 1px solid var(--rule);
+  }
+
+  .ruled-list > :global(li) {
+    border-bottom: 1px solid var(--rule);
+  }
+</style>

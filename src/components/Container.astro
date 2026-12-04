@@ -1,7 +1,23 @@
 ---
+interface Props {
+  compact?: boolean;
+}
 
+const { compact } = Astro.props;
 ---
 
-<div class="mx-auto max-w-screen-sm px-5">
+<div class:list={["page-shell", { compact }]}>
   <slot />
 </div>
+
+<style>
+  .page-shell {
+    box-sizing: content-box;
+    max-width: 82.5rem;
+    margin-inline: auto;
+    padding-inline: clamp(var(--space-2), 4vw, var(--space-5));
+  }
+  .compact {
+    max-width: 37.5rem;
+  }
+</style>

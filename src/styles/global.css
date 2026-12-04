@@ -2,63 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  overflow-y: scroll;
-  scroll-padding-top: 6rem;
-  color-scheme: light;
-}
-
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-html.dark {
-  color-scheme: dark;
-}
-
-html,
 body {
-  @apply size-full;
-}
-
-body {
-  @apply font-sans antialiased;
-  @apply flex flex-col;
-  @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/60 dark:text-white/75;
-}
-
-header {
-  @apply fixed top-0 left-0 right-0 z-50 py-5;
-  @apply bg-stone-100/75 dark:bg-stone-900/25;
-  @apply backdrop-blur-sm saturate-200;
+  @apply flex min-h-screen flex-col bg-paper text-ink font-sans antialiased;
 }
 
 main {
-  @apply flex-1 py-32;
+  @apply flex-1 min-w-0;
+  padding-block: clamp(var(--space-3), 5vw, var(--space-5));
 }
 
-footer {
-  @apply py-5 text-sm;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-article {
-  @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-  @apply prose-headings:font-semibold prose-p:font-serif;
-  @apply prose-headings:text-black prose-headings:dark:text-white;
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
-@layer utilities {
-  article a {
-    @apply font-sans text-current underline underline-offset-2;
-    @apply decoration-black/15 dark:decoration-white/30;
-    @apply transition-colors duration-300 ease-in-out;
-  }
-  article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/25 dark:decoration-white/50;
-  }
+a:hover {
+  text-decoration: underline;
+}
+
+a, button {
+  touch-action: manipulation;
+}
+
+a[href], button {
+  overflow-wrap: anywhere;
+}
+
+.editorial-label {
+  font: var(--label-size)/1.4 var(--label);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -89,4 +65,9 @@ html.switching-theme * {
   *, *::before, *::after {
     transition: none !important;
   }
+}
+
+.editorial-title {
+  font: 600 clamp(2rem, 5vw, 4rem)/1.1 var(--display);
+  letter-spacing: -0.045em;
 }

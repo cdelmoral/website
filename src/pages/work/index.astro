@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
+import ReadingColumn from "@components/ReadingColumn.astro";
 import Container from "@components/Container.astro";
 import { dateRange } from "@lib/utils";
 import { WORK } from "@consts";
@@ -17,9 +18,9 @@ const work = await Promise.all(
 ---
 
 <PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
-  <Container>
+  <Container compact>
     <div class="space-y-10">
-      <h1 class="animate font-semibold text-black dark:text-white">Work</h1>
+      <h1 class="animate font-semibold text-ink">Work</h1>
       <ul class="flex flex-col space-y-4">
         { 
           work.map(entry => (
@@ -27,15 +28,15 @@ const work = await Promise.all(
               <div class="text-sm dark:opacity-75">
                 {dateRange(entry.data.dateStart, entry.data.dateEnd)}
               </div>
-              <h2 class="font-semibold text-black dark:text-white">
+              <h2 class="font-semibold text-ink">
                 {entry.data.company}
               </h2>
               <div class="text-sm dark:opacity-75">
                 {entry.data.role}
               </div>
-              <article>
+              <ReadingColumn>
                 <entry.Content />
-              </article>
+              </ReadingColumn>
             </li>
           ))
         }

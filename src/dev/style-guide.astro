@@ -1,0 +1,91 @@
+---
+import { getCollection } from "astro:content";
+import Container from "@components/Container.astro";
+import EditorialSplit from "@components/EditorialSplit.astro";
+import ReadingColumn from "@components/ReadingColumn.astro";
+import RuledList from "@components/RuledList.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import SpecimenPlaceholder from "@components/SpecimenPlaceholder.astro";
+import PageLayout from "@layouts/PageLayout.astro";
+
+const projects = (await getCollection("projects")).filter(({ data }) => !data.draft);
+const apexlogs = projects.find(({ slug }) => slug === "apexlogs")!;
+const excerpt = apexlogs.body
+  .split("\n\n")
+  .find((paragraph) => paragraph.startsWith("Anyone who"))!;
+---
+
+<PageLayout
+  title="Editorial style guide"
+  description="Local reference for the site’s editorial patterns"
+>
+  <Container>
+    <div class="space-y-editorial-5">
+      <EditorialSplit>
+        <div class="space-y-editorial-2">
+          <p class="editorial-label text-muted">Personal engineering workshop</p>
+          <h1 class="editorial-title">Editorial style guide</h1>
+          <p>
+            Use the theme buttons in the footer to preview light and dark. Tab through the links to
+            review visible focus.
+          </p>
+          <ul class="swatches editorial-label" role="list">
+            <li><span class="bg-paper"></span>Paper</li>
+            <li><span class="bg-ink"></span>Ink</li>
+            <li><span class="bg-muted"></span>Muted text</li>
+            <li><span class="bg-rule"></span>Rule</li>
+            <li><span class="bg-accent"></span>Interactive accent</li>
+            <li><span class="bg-figure"></span>Figure accent</li>
+          </ul>
+        </div>
+        <SpecimenPlaceholder />
+      </EditorialSplit>
+      <section aria-labelledby="projects-heading">
+        <h2 class="editorial-title mb-editorial-2" id="projects-heading">Projects</h2>
+        <RuledList>
+          {
+            projects.map((entry) => (
+              <li>
+                <ArrowCard entry={entry} />
+              </li>
+            ))
+          }
+        </RuledList>
+      </section>
+      <ReadingColumn>
+        <h2>Building apexlogs: A Terminal UI for Salesforce Developers</h2>
+        <h3>The Pain of Salesforce Development</h3>
+        <p>{excerpt}</p>
+        <p><a href="/projects/apexlogs/">Read the full article</a></p>
+      </ReadingColumn>
+    </div>
+  </Container>
+</PageLayout>
+
+<style is:global>
+  /* Keep the theme controls above Astro’s fixed dev toolbar at the end of the page. */
+  footer {
+    padding-bottom: var(--space-5);
+  }
+</style>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .swatches li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .swatches span {
+    border: 1px solid var(--rule);
+    width: var(--space-3);
+    height: var(--space-3);
+    flex: none;
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import "../styles/tokens.css";
 import "../styles/global.css";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
@@ -49,10 +50,9 @@ const { title, description } = Astro.props;
 <script is:inline>
   {
     const theme = localStorage.getItem("theme");
-    document.documentElement.classList.toggle(
-      "dark",
-      theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-    );
+    const dark = theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("light", !dark);
   }
 </script>
 
@@ -66,7 +66,9 @@ const { title, description } = Astro.props;
     const saved = localStorage.getItem("theme");
     const mode = saved === "light" || saved === "dark" ? saved : "system";
     root.classList.add("switching-theme");
-    root.classList.toggle("dark", mode === "dark" || (mode === "system" && systemTheme.matches));
+    const dark = mode === "dark" || (mode === "system" && systemTheme.matches);
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
     // Apply the new colors before restoring hover transitions.
     void getComputedStyle(document.body).backgroundColor;
     root.classList.remove("switching-theme");

@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import RuledList from "@components/RuledList.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import { PROJECTS } from "@consts";
 
@@ -13,8 +14,8 @@ const projects = (await getCollection("projects"))
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
   <Container>
     <div class="space-y-10">
-      <h1 class="animate font-semibold text-black dark:text-white">Projects</h1>
-      <ul class="animate flex flex-col gap-4">
+      <h1 class="animate editorial-title">Projects</h1>
+      <RuledList>
         {
           projects.map((project) => (
             <li>
@@ -22,7 +23,7 @@ const projects = (await getCollection("projects"))
             </li>
           ))
         }
-      </ul>
+      </RuledList>
     </div>
   </Container>
 </PageLayout>
