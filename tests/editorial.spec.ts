@@ -72,11 +72,8 @@ test("the Site status footer shows release evidence and reflows into two rows", 
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("heading", { name: "Site status" })).toBeVisible();
-  await expect(footer.getByRole("link", { name: "View source" })).toHaveAttribute(
-    "href",
-    "https://github.com/cdelmoral/website",
-  );
-  await expect(footer.getByRole("link", { name: "RSS" })).toHaveAttribute("href", "/rss.xml");
+  await expect(footer.getByRole("link", { name: "View source", exact: true })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "RSS", exact: true })).toHaveCount(0);
   const values = footer.locator("dd");
   await expect(footer.locator("dt")).toHaveText([
     "Status",
