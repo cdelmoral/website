@@ -11,6 +11,8 @@ const deployed = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? 
 const transfer = commit && import.meta.env.SITE_HOME_TRANSFER_BYTES;
 const transferBytes =
   typeof transfer === "string" && /^[1-9]\d*$/.test(transfer) ? Number(transfer) : NaN;
+const hasTransferBytes = Number.isSafeInteger(transferBytes);
+const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
 ---
 
 <footer>
@@ -35,9 +37,9 @@ const transferBytes =
           <dt>Deployed</dt><dd>{deployed ? <time datetime={deployed}>{deployed}</time> : "—"}</dd>
         </div>
         <div>
-          <dt>Home transfer</dt><dd>
+          <dt>Home transfer</dt><dd data-measure-home-transfer={measureHomeTransfer || undefined}>
             {
-              Number.isSafeInteger(transferBytes)
+              hasTransferBytes
                 ? `${transferBytes.toLocaleString("en-US")} B`
                 : "—"
             }
@@ -128,6 +130,40 @@ const transferBytes =
     </div>
   </Container>
 </footer>
+
+<script>
+  let transitionStart: number | undefined;
+
+  document.addEventListener("astro:before-preparation", () => {
+    transitionStart = performance.now();
+  });
+
+  document.addEventListener("astro:page-load", async () => {
+    const value = document.querySelector<HTMLElement>("[data-measure-home-transfer]");
+    if (!value) return;
+
+    const start = transitionStart;
+    await document.fonts.ready;
+
+    const entries = performance.getEntriesByType("resource");
+    if (start === undefined) entries.push(...performance.getEntriesByType("navigation"));
+
+    const bytes = entries.reduce((total, entry) => {
+      if (
+        entry instanceof PerformanceResourceTiming &&
+        entry.startTime >= (start ?? 0) &&
+        new URL(entry.name).origin === location.origin
+      ) {
+        return total + entry.encodedBodySize;
+      }
+      return total;
+    }, 0);
+
+    if (bytes > 0) {
+      value.textContent = `${bytes.toLocaleString("en-US")} B`;
+    }
+  });
+</script>
 
 <style>
   .status {
