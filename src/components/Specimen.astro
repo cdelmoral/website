@@ -9,14 +9,16 @@ const { width, height, paths } = renderOrthographic(faces);
 
 <figure data-specimen>
   <div class="plot">
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      role="img"
-      aria-label="An orange cube perforated by square tunnels"
-      set:html={paths}
-    />
+    <div class="drawing" role="img" aria-label="An orange cube perforated by square tunnels">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        width={width}
+        height={height}
+        aria-hidden="true"
+        set:html={paths}
+      />
+      <canvas aria-hidden="true" hidden></canvas>
+    </div>
   </div>
   <figcaption class="text-muted">
     <div class="editorial-label">
@@ -33,40 +35,68 @@ const { width, height, paths } = renderOrthographic(faces);
 </figure>
 
 <script>
-  import { generateMengerSponge } from "../lib/specimen/menger";
-  import { defaultView, renderOrthographic } from "../lib/specimen/orthographic";
+  import { createCanvasRenderer, createMeshCache } from "../lib/specimen/canvas";
+  import { defaultView } from "../lib/specimen/orthographic";
 
   function enhanceSpecimen(figure: HTMLElement) {
     const plot = figure.querySelector<HTMLElement>(".plot");
-    const svg = plot?.querySelector("svg");
+    const drawing = plot?.querySelector<HTMLElement>(".drawing");
+    const svg = drawing?.querySelector("svg");
+    const canvas = drawing?.querySelector("canvas");
+    const context = canvas?.getContext("2d");
     const slider = figure.querySelector("input");
     const count = figure.querySelector("[data-specimen-count]");
     const controls = figure.querySelector<HTMLElement>(".controls");
     const reset = figure.querySelector("[data-specimen-reset]");
     const touch = figure.querySelector<HTMLButtonElement>("[data-specimen-touch]");
-    if (!plot || !svg || !slider || !count || !controls || !reset || !touch || !controls.hidden) return;
+    if (!plot || !drawing || !svg || !canvas || !context || !slider || !count || !controls || !reset || !touch || !controls.hidden) return;
 
     const defaultDepth = Number(slider.defaultValue);
-    const defaultLabel = svg.getAttribute("aria-label") ?? "";
+    const defaultCount = count.textContent;
+    const defaultLabel = drawing.getAttribute("aria-label") ?? "";
     let { yaw, pitch } = defaultView;
     let depth = defaultDepth;
-    let sponge = generateMengerSponge(depth);
+    const meshFor = createMeshCache();
+    const drawFrame = createCanvasRenderer(context);
+    const palette = getComputedStyle(drawing);
+    const tones = Array.from({ length: 6 }, (_, tone) => palette.getPropertyValue(`--tone-${tone}`).trim());
+    let paper = getComputedStyle(svg).stroke;
     let pointer: { id: number; x: number; y: number } | undefined;
     let pendingFrame: number | undefined;
 
+    let dimensions = drawing.getBoundingClientRect();
+
     const render = () => {
-      svg.innerHTML = renderOrthographic(sponge.faces, { yaw, pitch, side: sponge.side }).paths;
+      if (depth === defaultDepth && yaw === defaultView.yaw && pitch === defaultView.pitch) {
+        canvas.hidden = true;
+        svg.style.removeProperty("display");
+        return;
+      }
+
+      const mesh = meshFor(depth);
+      const { width, height } = dimensions;
+      if (!width || !height) return;
+      const pixelWidth = Math.round(width * devicePixelRatio);
+      const pixelHeight = Math.round(height * devicePixelRatio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
+      drawFrame(mesh.surfaces, mesh.side, { yaw, pitch }, tones, paper);
+      canvas.hidden = false;
+      svg.style.display = "none";
     };
 
     const changeDepth = (nextDepth: number) => {
-      if (depth !== nextDepth) {
-        depth = nextDepth;
-        sponge = generateMengerSponge(depth);
-      }
+      depth = nextDepth;
       render();
-      const { cubeCount } = sponge;
+      if (depth === defaultDepth) {
+        drawing.setAttribute("aria-label", defaultLabel);
+        count.textContent = defaultCount;
+        return;
+      }
+      const { cubeCount } = meshFor(depth);
       const label = depth === 0 ? "Solid orange cube" : `Menger sponge at depth ${depth}`;
-      svg.setAttribute("aria-label", depth === defaultDepth ? defaultLabel : label);
+      drawing.setAttribute("aria-label", label);
       count.textContent = `Depth ${depth} · ${cubeCount} retained ${cubeCount === 1 ? "cube" : "cubes"}`;
     };
 
@@ -130,6 +160,27 @@ const { width, height, paths } = renderOrthographic(faces);
     plot.setAttribute("role", "group");
     plot.setAttribute("aria-label", "Menger sponge view. Use arrow keys to rotate.");
     controls.hidden = false;
+
+    const refreshCanvas = () => {
+      if (!canvas.hidden) render();
+    };
+    const resize = new ResizeObserver(([entry]) => {
+      dimensions = entry.contentRect;
+      refreshCanvas();
+    });
+    resize.observe(drawing);
+    const theme = new MutationObserver(() => {
+      const stroke = getComputedStyle(svg).stroke;
+      if (stroke === paper) return;
+      paper = stroke;
+      refreshCanvas();
+    });
+    theme.observe(document.documentElement, { attributeFilter: ["class"] });
+    document.addEventListener("astro:before-swap", () => {
+      resize.disconnect();
+      theme.disconnect();
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+    }, { once: true });
   }
 
   document.addEventListener("astro:page-load", () => {
@@ -182,26 +233,38 @@ const { width, height, paths } = renderOrthographic(faces);
     padding-inline: 0.75rem;
   }
 
-  svg {
-    display: block;
+  .drawing {
     width: 100%;
     max-width: 480px;
-    height: auto;
+    aspect-ratio: 480 / 350;
+    /* Shading palette from the approved Menger sponge artwork. */
+    --tone-0: #832f1b;
+    --tone-1: #a33c22;
+    --tone-2: #c54a27;
+    --tone-3: #de582d;
+    --tone-4: #ed713c;
+    --tone-5: #fa9256;
   }
 
-  svg :global(path) {
+  svg,
+  canvas:not([hidden]) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  svg {
     stroke: var(--paper);
     stroke-width: 0.55;
     stroke-linejoin: round;
   }
 
-  /* Shading palette from the approved Menger sponge artwork. */
-  svg :global(.tone-0) { fill: #832f1b; }
-  svg :global(.tone-1) { fill: #a33c22; }
-  svg :global(.tone-2) { fill: #c54a27; }
-  svg :global(.tone-3) { fill: #de582d; }
-  svg :global(.tone-4) { fill: #ed713c; }
-  svg :global(.tone-5) { fill: #fa9256; }
+  svg :global(.tone-0) { fill: var(--tone-0); }
+  svg :global(.tone-1) { fill: var(--tone-1); }
+  svg :global(.tone-2) { fill: var(--tone-2); }
+  svg :global(.tone-3) { fill: var(--tone-3); }
+  svg :global(.tone-4) { fill: var(--tone-4); }
+  svg :global(.tone-5) { fill: var(--tone-5); }
 
   figcaption {
     margin-top: var(--space-1);
@@ -214,7 +277,7 @@ const { width, height, paths } = renderOrthographic(faces);
   }
 
   @screen compact {
-    svg {
+    .drawing {
       max-width: calc(230px * 480 / 350);
     }
   }

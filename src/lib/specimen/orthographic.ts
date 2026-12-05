@@ -1,13 +1,13 @@
 import type { Face, Point3 } from "./menger";
 
-const width = 480;
-const height = 350;
+export const width = 480;
+export const height = 350;
 export const defaultView = { yaw: 0.65, pitch: 0.5 };
 
 const defaultHorizontalSpan = Math.cos(defaultView.yaw) + Math.sin(defaultView.yaw);
 const defaultVerticalSpan =
   Math.cos(defaultView.pitch) + Math.sin(defaultView.pitch) * defaultHorizontalSpan;
-const pixelsPerSide = fitScale(defaultHorizontalSpan, defaultVerticalSpan);
+export const pixelsPerSide = fitScale(defaultHorizontalSpan, defaultVerticalSpan);
 
 function fitScale(horizontalSpan: number, verticalSpan: number) {
   return Math.min(410 / horizontalSpan, 290 / verticalSpan);
@@ -25,18 +25,26 @@ function subtract([ax, ay, az]: Point3, [bx, by, bz]: Point3): Point3 {
   return [ax - bx, ay - by, az - bz];
 }
 
-export function renderOrthographic(
-  faces: readonly Face[],
-  view?: { yaw: number; pitch: number; side: number },
-) {
-  const { yaw, pitch } = view ?? defaultView;
+export function cameraAxes({ yaw, pitch }: typeof defaultView) {
   const right: Point3 = [Math.cos(yaw), -Math.sin(yaw), 0];
   const forward: Point3 = [
     Math.sin(yaw) * Math.cos(pitch),
     Math.cos(yaw) * Math.cos(pitch),
     Math.sin(pitch),
   ];
-  const up = cross(right, forward);
+  return { right, forward, up: cross(right, forward) };
+}
+
+export function faceTone(right: number, forward: number, up: number) {
+  const brightness = forward + 0.8 * up - 0.6 * right;
+  return Math.round(5 * Math.max(0, Math.min(1, brightness)));
+}
+
+export function renderOrthographic(
+  faces: readonly Face[],
+  view?: { yaw: number; pitch: number; side: number },
+) {
+  const { right, forward, up } = cameraAxes(view ?? defaultView);
 
   const visible = [];
   let left = Infinity;
@@ -48,10 +56,8 @@ export function renderOrthographic(
     const normal = cross(subtract(b, a), subtract(c, a));
     if (dot(normal, forward) <= 0) continue;
     const depth = face.reduce((sum, vertex) => sum + dot(vertex, forward), 0) / face.length;
-    const brightness =
-      (dot(normal, forward) + 0.8 * dot(normal, up) - 0.6 * dot(normal, right)) /
-      Math.hypot(...normal);
-    const tone = Math.round(5 * Math.max(0, Math.min(1, brightness)));
+    const length = Math.hypot(...normal);
+    const tone = faceTone(dot(normal, right) / length, dot(normal, forward) / length, dot(normal, up) / length);
     const points = face.map((vertex) => {
       const x = dot(vertex, right);
       const y = -dot(vertex, up);

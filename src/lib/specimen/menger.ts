@@ -19,24 +19,32 @@ export function generateMengerSponge(depth: number) {
   }
 
   let cells: Point3[] = [[0, 0, 0]];
+  const side = subdivision.length ** depth;
   for (let level = 0; level < depth; level++) {
-    cells = cells.flatMap(([x, y, z]) =>
-      offsets.map(([dx, dy, dz]): Point3 => [
-        subdivision.length * x + dx,
-        subdivision.length * y + dy,
-        subdivision.length * z + dz,
-      ]),
-    );
+    const children: Point3[] = [];
+    for (const [x, y, z] of cells) {
+      const baseX = subdivision.length * x;
+      const baseY = subdivision.length * y;
+      const baseZ = subdivision.length * z;
+      for (const [dx, dy, dz] of offsets) {
+        children.push([baseX + dx, baseY + dy, baseZ + dz]);
+      }
+    }
+    cells = children;
   }
 
-  const occupied = new Set(cells.map((cell) => cell.join(",")));
+  // The empty border lets all six neighbor lookups use a single integer offset.
+  const stride = side + 2;
+  const steps = [stride * stride, stride, 1];
+  const cellIndex = ([x, y, z]: Point3) =>
+    (x + 1) * steps[0] + (y + 1) * steps[1] + (z + 1);
+  const occupied = new Set(cells.map(cellIndex));
   const faces: Face[] = [];
   for (const cell of cells) {
+    const index = cellIndex(cell);
     for (const axis of axes) {
       for (const direction of [-1, 1]) {
-        const neighbor: [number, number, number] = [...cell];
-        neighbor[axis] += direction;
-        if (occupied.has(neighbor.join(","))) continue;
+        if (occupied.has(index + direction * steps[axis])) continue;
 
         const vertex = ([u, v]: readonly [number, number]): Point3 => {
           const point: [number, number, number] = [...cell];
@@ -51,5 +59,5 @@ export function generateMengerSponge(depth: number) {
     }
   }
 
-  return { cubeCount: cells.length, faces, side: subdivision.length ** depth };
+  return { cubeCount: cells.length, faces, side };
 }

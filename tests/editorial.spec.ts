@@ -1,5 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import sharp from "sharp";
+
+function renderedSpecimen(drawing: Locator) {
+  return drawing.evaluate((element) => {
+    const canvas = element.querySelector("canvas");
+    return canvas && !canvas.hidden ? canvas.toDataURL() : element.querySelector("svg")!.innerHTML;
+  });
+}
 
 test.use({ launchOptions: { args: ["--disable-webgl"] } });
 
@@ -194,34 +201,34 @@ test("the Depth slider updates the Specimen and its retained cube count", async 
   const specimen = page.getByRole("figure");
   const caption = specimen.locator("figcaption");
   const drawing = specimen.getByRole("img");
-  const initialPaths = await drawing.innerHTML();
+  const initialPixels = await renderedSpecimen(drawing);
 
   await expect(slider).toHaveValue("2");
   await slider.press("End");
   await expect(slider).toHaveValue("3");
   await expect(caption).toContainText("Depth 3 · 8000 retained cubes");
   await expect(drawing).toHaveAccessibleName("Menger sponge at depth 3");
-  const depthThreePaths = await drawing.innerHTML();
-  expect(depthThreePaths).not.toBe(initialPaths);
+  const depthThreePixels = await renderedSpecimen(drawing);
+  expect(depthThreePixels).not.toEqual(initialPixels);
   await page.getByRole("group", { name: /Menger sponge view/ }).press("ArrowRight");
-  expect(await drawing.innerHTML()).not.toBe(depthThreePaths);
+  expect(await renderedSpecimen(drawing)).not.toEqual(depthThreePixels);
   await page.getByRole("button", { name: "Reset" }).press("Enter");
   await expect(slider).toHaveValue("2");
-  expect(await drawing.innerHTML()).toBe(initialPaths);
+  expect(await renderedSpecimen(drawing)).toEqual(initialPixels);
   await slider.press("Home");
   await expect(caption).toContainText("Depth 0 · 1 retained cube ·");
   await expect(drawing).toHaveAccessibleName("Solid orange cube");
-  const solidPaths = await drawing.innerHTML();
-  expect(solidPaths).not.toBe(initialPaths);
+  const solidPixels = await renderedSpecimen(drawing);
+  expect(solidPixels).not.toEqual(initialPixels);
 
   await slider.press("ArrowRight");
   await expect(caption).toContainText("Depth 1 · 20 retained cubes");
   await expect(drawing).toHaveAccessibleName("Menger sponge at depth 1");
-  expect(await drawing.innerHTML()).not.toBe(solidPaths);
+  expect(await renderedSpecimen(drawing)).not.toEqual(solidPixels);
 
   await slider.press("ArrowRight");
   await expect(caption).toContainText("Depth 2 · 400 retained cubes");
-  expect(await drawing.innerHTML()).toBe(initialPaths);
+  expect(await renderedSpecimen(drawing)).toEqual(initialPixels);
 });
 
 test("mouse and keyboard rotate the Specimen and Reset restores the initial view and depth", async ({
@@ -232,49 +239,73 @@ test("mouse and keyboard rotate the Specimen and Reset restores the initial view
   const drawing = page.getByRole("figure").getByRole("img");
   const slider = page.getByRole("slider", { name: "Depth" });
   const reset = page.getByRole("button", { name: "Reset" });
-  const initial = await drawing.innerHTML();
-  const projectedWidth = () => drawing.evaluate((svg: SVGSVGElement) => svg.getBBox().width);
+  await page.emulateMedia({ colorScheme: "light" });
+  const initial = await renderedSpecimen(drawing);
+  const projectedWidth = async () => {
+    const background = await drawing.screenshot({ style: ".drawing > * { visibility: hidden }" });
+    const [image, empty] = await Promise.all(
+      [await drawing.screenshot(), background].map((pixels) =>
+        sharp(pixels).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+      ),
+    );
+    let left = image.info.width;
+    let right = 0;
+    for (let i = 0; i < image.data.length; i += 3) {
+      if (image.data[i] === empty.data[i] && image.data[i + 1] === empty.data[i + 1] &&
+          image.data[i + 2] === empty.data[i + 2]) continue;
+      const x = (i / 3) % image.info.width;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+    return right - left;
+  };
   const initialWidth = await projectedWidth();
   await expect(page.getByRole("button", { name: "Rotate" })).toBeHidden();
 
   await view.press("ArrowRight");
-  const right = await drawing.innerHTML();
-  expect(right).not.toBe(initial);
+  const right = await renderedSpecimen(drawing);
+  expect(right).not.toEqual(initial);
   // From the initial angle, decreasing yaw brings one face closer to head-on.
   expect(await projectedWidth()).toBeLessThan(initialWidth);
   await view.press("ArrowLeft");
-  expect(await drawing.innerHTML()).toBe(initial);
+  expect(await renderedSpecimen(drawing)).toEqual(initial);
 
   const { x, y, width, height } = (await view.boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
   await page.mouse.down();
   await page.mouse.move(x + width / 2 + 12, y + height / 2);
   await page.mouse.up();
-  await expect.poll(() => drawing.innerHTML()).toBe(right);
+  await expect.poll(() => renderedSpecimen(drawing)).toEqual(right);
 
   await view.press("ArrowDown");
-  const tilted = await drawing.innerHTML();
-  expect(tilted).not.toBe(right);
+  const tilted = await renderedSpecimen(drawing);
+  expect(tilted).not.toEqual(right);
   await slider.press("Home");
   await expect(drawing).toHaveAccessibleName("Solid orange cube");
   await slider.press("End");
   await slider.press("ArrowLeft");
-  expect(await drawing.innerHTML()).toBe(tilted);
+  expect(await renderedSpecimen(drawing)).toEqual(tilted);
 
   await slider.press("Home");
   await reset.press("Enter");
   await expect(slider).toHaveValue("2");
-  expect(await drawing.innerHTML()).toBe(initial);
+  expect(await renderedSpecimen(drawing)).toEqual(initial);
 
   await view.press("ArrowLeft");
-  const left = await drawing.innerHTML();
-  expect(left).not.toBe(initial);
-  expect(left).not.toBe(right);
+  const left = await renderedSpecimen(drawing);
+  expect(left).not.toEqual(initial);
+  expect(left).not.toEqual(right);
   expect(await projectedWidth()).toBeGreaterThan(initialWidth);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => renderedSpecimen(drawing)).not.toEqual(left);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(() => renderedSpecimen(drawing)).toEqual(left);
+
   await slider.press("Home");
   await page.reload();
   await expect(slider).toHaveValue("2");
-  expect(await drawing.innerHTML()).toBe(initial);
+  expect(await renderedSpecimen(drawing)).toEqual(initial);
 });
 
 test("a rightward drag can align the view with a tunnel through the Specimen", async ({ page }) => {
@@ -346,25 +377,25 @@ test.describe("touch-capable homepage", () => {
     }
 
     const scrollY = () => page.evaluate(() => window.scrollY);
-    const initial = await drawing.innerHTML();
+    const initial = await renderedSpecimen(drawing);
     let point = await centerView();
     let before = await scrollY();
     await swipe(point.x, point.y, 0, -96);
     await expect.poll(scrollY).toBeGreaterThan(before);
-    expect(await drawing.innerHTML()).toBe(initial);
+    expect(await renderedSpecimen(drawing)).toEqual(initial);
 
     await rotate.tap();
     await expect(done).toBeVisible();
     point = await centerView();
     before = await scrollY();
     await swipe(point.x, point.y, 24, -48);
-    await expect.poll(() => drawing.innerHTML()).not.toBe(initial);
-    const turned = await drawing.innerHTML();
+    await expect.poll(() => renderedSpecimen(drawing)).not.toEqual(initial);
+    const turned = await renderedSpecimen(drawing);
     expect(await scrollY()).toBe(before);
 
     await swipe(5, point.y, 0, -96);
     await expect.poll(scrollY).toBeGreaterThan(before);
-    expect(await drawing.innerHTML()).toBe(turned);
+    expect(await renderedSpecimen(drawing)).toEqual(turned);
 
     await done.tap();
     await expect(rotate).toBeVisible();
@@ -372,13 +403,13 @@ test.describe("touch-capable homepage", () => {
     before = await scrollY();
     await swipe(point.x, point.y, 0, -96);
     await expect.poll(scrollY).toBeGreaterThan(before);
-    expect(await drawing.innerHTML()).toBe(turned);
+    expect(await renderedSpecimen(drawing)).toEqual(turned);
 
     await page.getByRole("button", { name: "Reset" }).tap();
     for (const key of ["ArrowRight", "ArrowRight", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"]) {
       await view.press(key);
     }
-    expect(await drawing.innerHTML()).toBe(turned);
+    expect(await renderedSpecimen(drawing)).toEqual(turned);
   });
 
   test("a wide touchscreen still offers Rotate and responds immediately to mouse drag", async ({
@@ -388,13 +419,13 @@ test.describe("touch-capable homepage", () => {
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Rotate" })).toBeVisible();
     const drawing = page.getByRole("figure").getByRole("img");
-    const initial = await drawing.innerHTML();
+    const initial = await renderedSpecimen(drawing);
     const { x, y, width, height } = (await drawing.boundingBox())!;
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.down();
     await page.mouse.move(x + width / 2 + 24, y + height / 2);
     await page.mouse.up();
-    await expect.poll(() => drawing.innerHTML()).not.toBe(initial);
+    await expect.poll(() => renderedSpecimen(drawing)).not.toEqual(initial);
     await expect(page.getByRole("button", { name: "Rotate" })).toBeVisible();
   });
 });
