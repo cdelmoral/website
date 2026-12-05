@@ -198,7 +198,16 @@ test("the Depth slider updates the Specimen and its retained cube count", async 
 
   await expect(slider).toHaveValue("2");
   await slider.press("End");
+  await expect(slider).toHaveValue("3");
+  await expect(caption).toContainText("Depth 3 · 8000 retained cubes");
+  await expect(drawing).toHaveAccessibleName("Menger sponge at depth 3");
+  const depthThreePaths = await drawing.innerHTML();
+  expect(depthThreePaths).not.toBe(initialPaths);
+  await page.getByRole("group", { name: /Menger sponge view/ }).press("ArrowRight");
+  expect(await drawing.innerHTML()).not.toBe(depthThreePaths);
+  await page.getByRole("button", { name: "Reset" }).press("Enter");
   await expect(slider).toHaveValue("2");
+  expect(await drawing.innerHTML()).toBe(initialPaths);
   await slider.press("Home");
   await expect(caption).toContainText("Depth 0 · 1 retained cube ·");
   await expect(drawing).toHaveAccessibleName("Solid orange cube");
@@ -249,6 +258,7 @@ test("mouse and keyboard rotate the Specimen and Reset restores the initial view
   await slider.press("Home");
   await expect(drawing).toHaveAccessibleName("Solid orange cube");
   await slider.press("End");
+  await slider.press("ArrowLeft");
   expect(await drawing.innerHTML()).toBe(tilted);
 
   await slider.press("Home");
