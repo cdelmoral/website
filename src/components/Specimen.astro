@@ -24,12 +24,12 @@ const { width, height, paths } = renderOrthographic(faces);
       <span data-specimen-count aria-live="polite">Depth {depth} · {cubeCount} retained cubes</span> · scale ⅓ per subdivision
     </div>
     <p>Remove the center and six face centers at each subdivision to open tunnels through the cube.</p>
+    <div class="controls text-ink" hidden>
+      <label>Depth <input type="range" min="0" max="2" step="1" value={depth} /></label>
+      <button type="button" data-specimen-touch hidden>Rotate</button>
+      <button type="button" data-specimen-reset>Reset</button>
+    </div>
   </figcaption>
-  <div class="controls" hidden>
-    <label>Depth <input type="range" min="0" max="2" step="1" value={depth} /></label>
-    <button type="button" data-specimen-touch hidden>Rotate</button>
-    <button type="button" data-specimen-reset>Reset</button>
-  </div>
 </figure>
 
 <script>
@@ -55,7 +55,7 @@ const { width, height, paths } = renderOrthographic(faces);
     let pendingFrame: number | undefined;
 
     const render = () => {
-      svg.innerHTML = renderOrthographic(sponge.faces, { yaw, pitch, side: 3 ** depth }).paths;
+      svg.innerHTML = renderOrthographic(sponge.faces, { yaw, pitch, side: sponge.side }).paths;
     };
 
     const changeDepth = (nextDepth: number) => {

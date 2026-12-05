@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 test.use({ launchOptions: { args: ["--disable-webgl"] } });
 
@@ -223,11 +224,15 @@ test("mouse and keyboard rotate the Specimen and Reset restores the initial view
   const slider = page.getByRole("slider", { name: "Depth" });
   const reset = page.getByRole("button", { name: "Reset" });
   const initial = await drawing.innerHTML();
+  const projectedWidth = () => drawing.evaluate((svg: SVGSVGElement) => svg.getBBox().width);
+  const initialWidth = await projectedWidth();
   await expect(page.getByRole("button", { name: "Rotate" })).toBeHidden();
 
   await view.press("ArrowRight");
   const right = await drawing.innerHTML();
   expect(right).not.toBe(initial);
+  // From the initial angle, decreasing yaw brings one face closer to head-on.
+  expect(await projectedWidth()).toBeLessThan(initialWidth);
   await view.press("ArrowLeft");
   expect(await drawing.innerHTML()).toBe(initial);
 
@@ -255,6 +260,7 @@ test("mouse and keyboard rotate the Specimen and Reset restores the initial view
   const left = await drawing.innerHTML();
   expect(left).not.toBe(initial);
   expect(left).not.toBe(right);
+  expect(await projectedWidth()).toBeGreaterThan(initialWidth);
   await slider.press("Home");
   await page.reload();
   await expect(slider).toHaveValue("2");
@@ -267,15 +273,21 @@ test("a rightward drag can align the view with a tunnel through the Specimen", a
   const slider = page.getByRole("slider", { name: "Depth" });
   await expect(slider).toBeVisible();
 
-  const { x, y, width, height } = (await drawing.boundingBox())!;
-  const centerX = x + width / 2;
-  const centerY = y + height / 2;
-  const centerIsBlocked = () => page.evaluate(
-    ([x, y]) => document.elementFromPoint(x, y)?.tagName === "path",
-    [centerX, centerY],
-  );
+  const { width, height } = (await drawing.boundingBox())!;
+  const centerPixel = async (style?: string) => {
+    const pixel = await sharp(await drawing.screenshot({ scale: "css", style }))
+      .extract({ left: Math.floor(width / 2), top: Math.floor(height / 2), width: 1, height: 1 })
+      .raw()
+      .toBuffer();
+    return pixel.toString("hex");
+  };
+  const background = await centerPixel(`[role="img"] { opacity: 0 }`);
+  const centerIsBlocked = async () => await centerPixel() !== background;
 
   await expect.poll(centerIsBlocked).toBe(true);
+  const { x, y } = (await drawing.boundingBox())!;
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
   await page.mouse.move(centerX, centerY);
   await page.mouse.down();
   await page.mouse.move(centerX + 65, centerY - 50);

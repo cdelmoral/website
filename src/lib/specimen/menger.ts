@@ -21,7 +21,11 @@ export function generateMengerSponge(depth: number) {
   let cells: Point3[] = [[0, 0, 0]];
   for (let level = 0; level < depth; level++) {
     cells = cells.flatMap(([x, y, z]) =>
-      offsets.map(([dx, dy, dz]): Point3 => [3 * x + dx, 3 * y + dy, 3 * z + dz]),
+      offsets.map(([dx, dy, dz]): Point3 => [
+        subdivision.length * x + dx,
+        subdivision.length * y + dy,
+        subdivision.length * z + dz,
+      ]),
     );
   }
 
@@ -47,5 +51,5 @@ export function generateMengerSponge(depth: number) {
     }
   }
 
-  return { cubeCount: cells.length, faces };
+  return { cubeCount: cells.length, faces, side: subdivision.length ** depth };
 }

@@ -7,7 +7,11 @@ export const defaultView = { yaw: 0.65, pitch: 0.5 };
 const defaultHorizontalSpan = Math.cos(defaultView.yaw) + Math.sin(defaultView.yaw);
 const defaultVerticalSpan =
   Math.cos(defaultView.pitch) + Math.sin(defaultView.pitch) * defaultHorizontalSpan;
-const pixelsPerSide = Math.min(410 / defaultHorizontalSpan, 290 / defaultVerticalSpan);
+const pixelsPerSide = fitScale(defaultHorizontalSpan, defaultVerticalSpan);
+
+function fitScale(horizontalSpan: number, verticalSpan: number) {
+  return Math.min(410 / horizontalSpan, 290 / verticalSpan);
+}
 
 function dot([ax, ay, az]: Point3, [bx, by, bz]: Point3) {
   return ax * bx + ay * by + az * bz;
@@ -61,7 +65,7 @@ export function renderOrthographic(
   }
 
   // Keep the original fit for static illustrations and use its scale throughout rotation.
-  const scale = view ? pixelsPerSide / view.side : Math.min(410 / (rightEdge - left), 290 / (bottom - top));
+  const scale = view ? pixelsPerSide / view.side : fitScale(rightEdge - left, bottom - top);
   const centerX = (left + rightEdge) / 2;
   const centerY = (top + bottom) / 2;
   // Draw distant faces first so nearer faces occlude them, including inside the tunnels.
