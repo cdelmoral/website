@@ -87,7 +87,8 @@ test("the Site status footer shows release evidence and reflows into two rows", 
   ]);
   const commit = process.env.SITE_DEPLOYED_COMMIT;
   const shortCommit = commit?.slice(0, 7);
-  const deployed = commit ? (process.env.SITE_DEPLOYED_DATE ?? "—") : "—";
+  const deployed = commit && process.env.SITE_DEPLOYED_AT;
+  const deployedText = deployed ? `${deployed.slice(0, 10)} ${deployed.slice(11, 16)} UTC` : "—";
   const homeBytes = await page.evaluate(async () => {
     await document.fonts.ready;
     return performance
@@ -102,9 +103,12 @@ test("the Site status footer shows release evidence and reflows into two rows", 
     "Online",
     "Astro · TypeScript",
     shortCommit ?? "—",
-    deployed,
+    deployedText,
     `${Number(transfer || homeBytes).toLocaleString("en-US")} B`,
   ]);
+  if (deployed) {
+    await expect(footer.locator("time")).toHaveAttribute("datetime", deployed);
+  }
   if (commit) {
     await expect(footer.getByRole("link", { name: shortCommit, exact: true })).toHaveAttribute(
       "href",
