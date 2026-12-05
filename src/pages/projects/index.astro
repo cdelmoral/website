@@ -1,109 +1,13 @@
 ---
-import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
-import RuledList from "@components/RuledList.astro";
-import Link from "@components/Link.astro";
 import { PROJECTS } from "@consts";
-
-const projects = (await getCollection("projects"))
-  .filter((project) => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-interface Preview {
-  technology: string;
-  caption: string;
-  image: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-  };
-}
-
-const previews: Partial<Record<string, Preview>> = {
-  apexlogs: {
-    technology: "Go · Bubble Tea · Salesforce CLI",
-    caption: "Still from the apexlogs demo",
-    image: {
-      src: "/content/projects/apexlogs/demo-still.webp",
-      alt: "Terminal interface showing a Salesforce log and its details",
-      width: 920,
-      height: 460,
-    },
-  },
-  kbrd: {
-    technology: "36-key Corne · ZMK",
-    caption: "Corne keyboard layout",
-    image: {
-      src: "/content/projects/kbrd/layout.png",
-      alt: "Diagram of the split keyboard layout and its layers",
-      width: 1482,
-      height: 456,
-    },
-  },
-};
+import ProjectList from "@components/ProjectList.astro";
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
   <Container>
     <h1 class="editorial-title mb-editorial-3">Projects</h1>
-    <RuledList>
-      {
-        projects.map((project) => {
-          const preview = previews[project.slug];
-          return (
-            <li class="project-row">
-              <div>
-                <h2>
-                  <Link href={`/projects/${project.slug}/`}>{project.data.title}</Link>
-                </h2>
-                <p class="mt-editorial-1">{project.data.description}</p>
-                {preview && (
-                  <p class="editorial-label text-muted mt-editorial-1">{preview.technology}</p>
-                )}
-              </div>
-              {preview && (
-                <figure>
-                  <img {...preview.image} />
-                  <figcaption class="editorial-label text-muted mt-editorial-1">
-                    {preview.caption}
-                  </figcaption>
-                </figure>
-              )}
-            </li>
-          );
-        })
-      }
-    </RuledList>
+    <ProjectList />
   </Container>
 </PageLayout>
-
-<style>
-  .project-row {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-3);
-  }
-
-  h2 {
-    font: 600 clamp(1.625rem, 4vw, 2.875rem) / 1.1 var(--display);
-    letter-spacing: -0.045em;
-  }
-
-  img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 18.75rem;
-  }
-
-  @media (max-width: 40rem) {
-    .project-row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>

@@ -66,7 +66,7 @@ const { width, height, paths } = renderOrthographic(faces);
     line-height: 1.45;
   }
 
-  @media (max-width: 40rem) {
+  @screen compact {
     svg {
       max-width: calc(230px * 480 / 350);
     }

@@ -8,6 +8,8 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      SITE_DEPLOYED_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +20,7 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run lint
+      - run: node --test scripts/lint-editorial-colors.test.mjs
       - name: Check Astro types and build the static site
         run: bun run build
       - run: bun run playwright install --with-deps chromium

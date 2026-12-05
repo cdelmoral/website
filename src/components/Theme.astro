@@ -1,0 +1,43 @@
+<script is:inline>
+  {
+    const root = document.documentElement;
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    const modes = ["light", "dark", "system"];
+
+    const applyTheme = () => {
+      const saved = localStorage.getItem("theme");
+      const mode = saved === "light" || saved === "dark" ? saved : "system";
+      const dark = mode === "dark" || (mode === "system" && systemTheme.matches);
+      const body = document.body;
+      if (body) root.classList.add("switching-theme");
+      root.classList.toggle("dark", dark);
+      root.classList.toggle("light", !dark);
+
+      if (body) {
+        // Apply the new colors before restoring hover transitions.
+        void getComputedStyle(body).backgroundColor;
+        root.classList.remove("switching-theme");
+
+        for (const name of modes) {
+          document.getElementById(`${name}-theme-button`)?.setAttribute("aria-pressed", String(mode === name));
+        }
+        document.getElementById("theme-controls")?.removeAttribute("hidden");
+      }
+    };
+
+    // Set the root colors while the document is still parsing, then sync the footer once it exists.
+    applyTheme();
+    document.addEventListener("DOMContentLoaded", applyTheme, { once: true });
+    document.addEventListener("astro:after-swap", applyTheme);
+    systemTheme.addEventListener("change", applyTheme);
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("button");
+      const selected = modes.find((mode) => button?.id === `${mode}-theme-button`);
+      if (selected) {
+        localStorage.setItem("theme", selected);
+        applyTheme();
+      }
+    });
+  }
+</script>

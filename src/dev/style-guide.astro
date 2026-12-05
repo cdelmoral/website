@@ -1,15 +1,13 @@
 ---
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
 import Container from "@components/Container.astro";
 import EditorialSplit from "@components/EditorialSplit.astro";
 import ReadingColumn from "@components/ReadingColumn.astro";
-import RuledList from "@components/RuledList.astro";
-import ArrowCard from "@components/ArrowCard.astro";
+import ProjectList from "@components/ProjectList.astro";
 import Specimen from "@components/Specimen.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 
-const projects = (await getCollection("projects")).filter(({ data }) => !data.draft);
-const apexlogs = projects.find(({ slug }) => slug === "apexlogs")!;
+const apexlogs = (await getEntry("projects", "apexlogs"))!;
 const excerpt = apexlogs.body
   .split("\n\n")
   .find((paragraph) => paragraph.startsWith("Anyone who"))!;
@@ -42,15 +40,7 @@ const excerpt = apexlogs.body
       </EditorialSplit>
       <section aria-labelledby="projects-heading">
         <h2 class="editorial-title mb-editorial-2" id="projects-heading">Projects</h2>
-        <RuledList>
-          {
-            projects.map((entry) => (
-              <li>
-                <ArrowCard entry={entry} />
-              </li>
-            ))
-          }
-        </RuledList>
+        <ProjectList heading="h3" />
       </section>
       <ReadingColumn>
         <h2>Building apexlogs: A Terminal UI for Salesforce Developers</h2>

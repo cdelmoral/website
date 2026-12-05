@@ -43,7 +43,7 @@ const { Content } = await project.render();
       </h1>
       {
         (project.data.demoURL || project.data.repoURL) && (
-          <nav aria-label="Project links" class="animate flex gap-1">
+          <nav aria-label="Project links" class="animate flex gap-1 [&>a]:min-w-11">
             {project.data.demoURL && (
               <Link href={project.data.demoURL} external>
                 demo
