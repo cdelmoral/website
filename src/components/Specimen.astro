@@ -7,7 +7,7 @@ const { cubeCount, faces } = generateMengerSponge(depth);
 const { width, height, paths } = renderOrthographic(faces);
 ---
 
-<figure>
+<figure data-specimen>
   <div class="plot">
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -21,11 +21,121 @@ const { width, height, paths } = renderOrthographic(faces);
   <figcaption class="text-muted">
     <div class="editorial-label">
       <strong class="text-ink">Specimen · Menger sponge</strong><br />
-      Depth {depth} · {cubeCount} retained cubes · scale ⅓ per subdivision
+      <span data-specimen-count aria-live="polite">Depth {depth} · {cubeCount} retained cubes</span> · scale ⅓ per subdivision
     </div>
     <p>Remove the center and six face centers at each subdivision to open tunnels through the cube.</p>
   </figcaption>
+  <div class="controls" hidden>
+    <label>Depth <input type="range" min="0" max="2" step="1" value={depth} /></label>
+    <button type="button" data-specimen-touch hidden>Rotate</button>
+    <button type="button" data-specimen-reset>Reset</button>
+  </div>
 </figure>
+
+<script>
+  import { generateMengerSponge } from "../lib/specimen/menger";
+  import { defaultView, renderOrthographic } from "../lib/specimen/orthographic";
+
+  function enhanceSpecimen(figure: HTMLElement) {
+    const plot = figure.querySelector<HTMLElement>(".plot");
+    const svg = plot?.querySelector("svg");
+    const slider = figure.querySelector("input");
+    const count = figure.querySelector("[data-specimen-count]");
+    const controls = figure.querySelector<HTMLElement>(".controls");
+    const reset = figure.querySelector("[data-specimen-reset]");
+    const touch = figure.querySelector<HTMLButtonElement>("[data-specimen-touch]");
+    if (!plot || !svg || !slider || !count || !controls || !reset || !touch || !controls.hidden) return;
+
+    const defaultDepth = Number(slider.defaultValue);
+    const defaultLabel = svg.getAttribute("aria-label") ?? "";
+    let { yaw, pitch } = defaultView;
+    let depth = defaultDepth;
+    let sponge = generateMengerSponge(depth);
+    let pointer: { id: number; x: number; y: number } | undefined;
+    let pendingFrame: number | undefined;
+
+    const render = () => {
+      svg.innerHTML = renderOrthographic(sponge.faces, { yaw, pitch, side: 3 ** depth }).paths;
+    };
+
+    const changeDepth = (nextDepth: number) => {
+      if (depth !== nextDepth) {
+        depth = nextDepth;
+        sponge = generateMengerSponge(depth);
+      }
+      render();
+      const { cubeCount } = sponge;
+      const label = depth === 0 ? "Solid orange cube" : `Menger sponge at depth ${depth}`;
+      svg.setAttribute("aria-label", depth === defaultDepth ? defaultLabel : label);
+      count.textContent = `Depth ${depth} · ${cubeCount} retained ${cubeCount === 1 ? "cube" : "cubes"}`;
+    };
+
+    function rotate(deltaX: number, deltaY: number) {
+      yaw = (yaw - deltaX) % (2 * Math.PI);
+      const pitchLimit = Math.PI / 2 - 0.001;
+      pitch = Math.max(-pitchLimit, Math.min(pitchLimit, pitch + deltaY));
+    }
+
+    plot.addEventListener("pointerdown", (event) => {
+      if (pointer || event.button !== 0) return;
+      if (event.pointerType === "touch" && !plot.hasAttribute("data-touch-rotation")) return;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      plot.setPointerCapture(event.pointerId);
+    });
+
+    plot.addEventListener("pointermove", (event) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      rotate((event.clientX - pointer.x) * 0.01, (event.clientY - pointer.y) * 0.01);
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      if (pendingFrame !== undefined) return;
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = undefined;
+        render();
+      });
+    });
+
+    plot.addEventListener("lostpointercapture", (event) => {
+      if (pointer?.id === event.pointerId) pointer = undefined;
+    });
+
+    plot.addEventListener("keydown", (event) => {
+      const step = 0.12;
+      switch (event.key) {
+        case "ArrowLeft": rotate(-step, 0); break;
+        case "ArrowRight": rotate(step, 0); break;
+        case "ArrowUp": rotate(0, -step); break;
+        case "ArrowDown": rotate(0, step); break;
+        default: return;
+      }
+      event.preventDefault();
+      render();
+    });
+
+    slider.value = slider.defaultValue;
+    slider.addEventListener("input", () => changeDepth(slider.valueAsNumber));
+    reset.addEventListener("click", () => {
+      ({ yaw, pitch } = defaultView);
+      slider.value = slider.defaultValue;
+      changeDepth(defaultDepth);
+    });
+
+    touch.hidden = navigator.maxTouchPoints === 0;
+    touch.addEventListener("click", () => {
+      const active = plot.toggleAttribute("data-touch-rotation");
+      touch.textContent = active ? "Done" : "Rotate";
+    });
+
+    plot.tabIndex = 0;
+    plot.setAttribute("role", "group");
+    plot.setAttribute("aria-label", "Menger sponge view. Use arrow keys to rotate.");
+    controls.hidden = false;
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-specimen]").forEach(enhanceSpecimen);
+  });
+</script>
 
 <style>
   .plot {
@@ -33,6 +143,43 @@ const { width, height, paths } = renderOrthographic(faces);
     place-items: center;
     background-image: radial-gradient(var(--rule) 0.8px, transparent 0.8px);
     background-size: var(--space-2) var(--space-2);
+  }
+
+  .plot[tabindex] {
+    cursor: grab;
+    user-select: none;
+  }
+
+  .plot[tabindex]:active {
+    cursor: grabbing;
+  }
+
+  .plot[data-touch-rotation] {
+    touch-action: none;
+  }
+
+  .controls:not([hidden]),
+  label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .controls {
+    margin-top: var(--space-2);
+    font: var(--label-size)/1.4 var(--label);
+  }
+
+  input {
+    max-width: 100%;
+    accent-color: var(--accent);
+  }
+
+  button {
+    min-height: 2rem;
+    border: 1px solid var(--rule);
+    padding-inline: 0.75rem;
   }
 
   svg {

@@ -2,8 +2,12 @@ import type { Face, Point3 } from "./menger";
 
 const width = 480;
 const height = 350;
-const yaw = 0.65;
-const pitch = 0.5;
+export const defaultView = { yaw: 0.65, pitch: 0.5 };
+
+const defaultHorizontalSpan = Math.cos(defaultView.yaw) + Math.sin(defaultView.yaw);
+const defaultVerticalSpan =
+  Math.cos(defaultView.pitch) + Math.sin(defaultView.pitch) * defaultHorizontalSpan;
+const pixelsPerSide = Math.min(410 / defaultHorizontalSpan, 290 / defaultVerticalSpan);
 
 function dot([ax, ay, az]: Point3, [bx, by, bz]: Point3) {
   return ax * bx + ay * by + az * bz;
@@ -17,7 +21,11 @@ function subtract([ax, ay, az]: Point3, [bx, by, bz]: Point3): Point3 {
   return [ax - bx, ay - by, az - bz];
 }
 
-export function renderOrthographic(faces: readonly Face[]) {
+export function renderOrthographic(
+  faces: readonly Face[],
+  view?: { yaw: number; pitch: number; side: number },
+) {
+  const { yaw, pitch } = view ?? defaultView;
   const right: Point3 = [Math.cos(yaw), -Math.sin(yaw), 0];
   const forward: Point3 = [
     Math.sin(yaw) * Math.cos(pitch),
@@ -52,7 +60,8 @@ export function renderOrthographic(faces: readonly Face[]) {
     visible.push({ depth, tone, points });
   }
 
-  const scale = Math.min(410 / (rightEdge - left), 290 / (bottom - top));
+  // Keep the original fit for static illustrations and use its scale throughout rotation.
+  const scale = view ? pixelsPerSide / view.side : Math.min(410 / (rightEdge - left), 290 / (bottom - top));
   const centerX = (left + rightEdge) / 2;
   const centerY = (top + bottom) / 2;
   // Draw distant faces first so nearer faces occlude them, including inside the tunnels.
