@@ -78,6 +78,14 @@ test("published metadata and discovery endpoints use the production origin", asy
   }
 });
 
+test("the initial page honors the saved theme before client navigation code runs", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.route("**/_astro/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+});
+
 test("theme controls and history work through repeated client swaps", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -1,5 +1,6 @@
 ---
 import Head from "@components/Head.astro";
+import Theme from "@components/Theme.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import { SITE } from "@consts";
@@ -16,6 +17,7 @@ const { title, description } = Astro.props;
 <html lang="en">
   <head>
     <Head title={`${title} | ${SITE.NAME}`} description={description} />
+    <Theme />
   </head>
   <body id="top">
     <Header />
@@ -25,3 +27,32 @@ const { title, description } = Astro.props;
     <Footer />
   </body>
 </html>
+
+<script>
+  const root = document.documentElement;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function updateScrollState() {
+    root.classList.toggle("at-page-top", window.scrollY === 0);
+  }
+
+  document.addEventListener("scroll", updateScrollState, { passive: true });
+  document.addEventListener("astro:page-load", () => {
+    updateScrollState();
+    document.querySelectorAll<HTMLElement>(".animate").forEach((element, index) => {
+      element.style.animationDelay = `${index * 150}ms`;
+      element.classList.add("show");
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const control = event.target.closest("a");
+    if (control?.id === "back-to-top" && event instanceof MouseEvent &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      document.querySelector<HTMLAnchorElement>("header a")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    }
+  });
+</script>

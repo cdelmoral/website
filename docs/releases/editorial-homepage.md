@@ -14,7 +14,7 @@ The static footer displays a dash when release evidence is missing. A release bu
 | `SITE_DEPLOYED_DATE` | Date as YYYY-MM-DD from the successful deployment serving that revision |
 | `SITE_HOME_TRANSFER_BYTES` | Compressed response body bytes for Home and its initial assets from a measured cold visit |
 
-Preview builds leave these variables unset.
+The Pages workflow injects the SHA of the checked-out source when it builds the artifact. The successful deployment date becomes available after that artifact is published, and the compressed Home transfer becomes available after a cold visit to the hosted release. The published artifact displays dashes for both fields. Preview builds display dashes for all three unless release evidence is explicitly injected.
 
 ## Specimen verification
 

@@ -60,6 +60,12 @@ test.describe("Projects without JavaScript", () => {
         await link.click();
         await expect(main.getByRole("heading", { name: project.article })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        const repo = main.getByRole("navigation", { name: "Project links" })
+          .getByRole("link", { name: "repo", exact: true });
+        await expect(repo).toBeVisible();
+        const target = (await repo.boundingBox())!;
+        expect(target.width).toBeGreaterThanOrEqual(44);
+        expect(target.height).toBeGreaterThanOrEqual(44);
         await main.getByRole("link", { name: "Back to projects" }).click();
         await expect(page).toHaveURL(/\/projects\/?$/);
       }

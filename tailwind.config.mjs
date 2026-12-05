@@ -8,6 +8,7 @@ export default {
   ],
   theme: {
     extend: {
+      screens: { compact: { raw: "(max-width: 40rem)" } },
       colors: {
         paper: "var(--paper)",
         ink: "var(--ink)",

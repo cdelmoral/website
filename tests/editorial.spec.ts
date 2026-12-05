@@ -65,7 +65,7 @@ test.describe("editorial homepage without JavaScript", () => {
   }
 });
 
-test("the Site status footer shows preview evidence and reflows into two rows", async ({
+test("the Site status footer shows release evidence and reflows into two rows", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -85,7 +85,15 @@ test("the Site status footer shows preview evidence and reflows into two rows", 
     "Deployed",
     "Home transfer",
   ]);
-  await expect(values).toHaveText(["Online", "Astro · TypeScript", "—", "—", "—"]);
+  const commit = process.env.SITE_DEPLOYED_COMMIT;
+  const shortCommit = commit?.slice(0, 7);
+  await expect(values).toHaveText(["Online", "Astro · TypeScript", shortCommit ?? "—", "—", "—"]);
+  if (commit) {
+    await expect(footer.getByRole("link", { name: shortCommit, exact: true })).toHaveAttribute(
+      "href",
+      `https://github.com/cdelmoral/website/commit/${commit}`,
+    );
+  }
   const valueRows = () =>
     values.evaluateAll(
       (elements) =>
@@ -94,7 +102,7 @@ test("the Site status footer shows preview evidence and reflows into two rows", 
     );
   expect(await valueRows()).toBe(1);
 
-  for (const width of [320, 390, 641, 768]) {
+  for (const width of [320, 390, 640, 641, 768]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await valueRows()).toBe(width <= 640 ? 2 : 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
