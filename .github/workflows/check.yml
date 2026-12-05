@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_DEPLOYED_COMMIT: ${{ github.sha }}
+      SITE_DEPLOYED_DATE: "2026-01-01"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

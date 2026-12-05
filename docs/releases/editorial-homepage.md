@@ -11,10 +11,10 @@ The static footer displays a dash when release evidence is missing. A release bu
 | Variable | Evidence |
 | --- | --- |
 | `SITE_DEPLOYED_COMMIT` | Full 40-character SHA of the source revision serving the page |
-| `SITE_DEPLOYED_DATE` | Date as YYYY-MM-DD from the successful deployment serving that revision |
+| `SITE_DEPLOYED_DATE` | UTC date as YYYY-MM-DD when the Pages workflow prepares the release |
 | `SITE_HOME_TRANSFER_BYTES` | Compressed response body bytes for Home and its initial assets from a measured cold visit |
 
-The Pages workflow injects the SHA of the checked-out source when it builds the artifact. The successful deployment date becomes available after that artifact is published, and the compressed Home transfer becomes available after a cold visit to the hosted release. The published artifact displays dashes for both fields. Preview builds display dashes for all three unless release evidence is explicitly injected.
+The Pages workflow injects the source SHA and UTC release date into the artifact. On Home, JavaScript fills in Home transfer after the page and fonts load when the build did not supply a measurement. The browser adds the encoded response body sizes of the navigation and its same-origin resources. When entering Home from another page on the site, it counts resources requested since that navigation began. The number excludes headers and can include cached resources. If a measurement is unavailable, the footer shows a dash.
 
 ## Specimen verification
 
@@ -22,6 +22,6 @@ The depth-2 Menger sponge retains 400 cubes and has 1,056 exposed square faces. 
 
 The built `<figure>…</figure>` fragment, including its caption and excluding shared CSS, is **40,518 bytes raw and 7,858 bytes gzipped**. Measured from `dist/index.html` with Node 24.20.0 `zlib.gzipSync` at its default level. The approved prototype measured 7,818 bytes gzip.
 
-A cold Home navigation against the local Astro preview recorded **73,620 encoded response-body bytes**. Chromium 159.0.8154.6 used a fresh browser context at 1440 × 900 with JavaScript enabled and waited for network idle. The total sums `encodedBodySize` from Navigation Timing and Resource Timing: 11,012 bytes of gzipped HTML, 7,839 of gzipped CSS, 5,405 of gzipped JavaScript, and 49,364 of WOFF2 fonts. This measurement excludes response headers and browser requests outside those timing entries. The footer fields require evidence from the deployed release.
+A cold Home navigation against the local Astro preview recorded **73,620 encoded response-body bytes**. Chromium 159.0.8154.6 used a fresh browser context at 1440 × 900 with JavaScript enabled and waited for network idle. The total sums `encodedBodySize` from Navigation Timing and Resource Timing: 11,012 bytes of gzipped HTML, 7,839 of gzipped CSS, 5,405 of gzipped JavaScript, and 49,364 of WOFF2 fonts. This measurement excludes response headers and browser requests outside those timing entries.
 
 Review baselines used Playwright 1.65.2 Chromium 159.0.8154.6 on Ubuntu 26.04, at the five widths above with a 900 CSS px viewport height and device scale factor 1. Full-page captures waited for fonts and used reduced motion with animations disabled. They used the site's Mona Sans and Inter files with the local system fonts; the monospaced labels resolved to DejaVu Sans Mono. Each capture was byte-identical after reload in the same environment.

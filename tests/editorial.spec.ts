@@ -87,7 +87,24 @@ test("the Site status footer shows release evidence and reflows into two rows", 
   ]);
   const commit = process.env.SITE_DEPLOYED_COMMIT;
   const shortCommit = commit?.slice(0, 7);
-  await expect(values).toHaveText(["Online", "Astro · TypeScript", shortCommit ?? "—", "—", "—"]);
+  const deployed = commit ? (process.env.SITE_DEPLOYED_DATE ?? "—") : "—";
+  const homeBytes = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return performance
+      .getEntriesByType("navigation")
+      .concat(performance.getEntriesByType("resource"))
+      .filter((entry) => new URL(entry.name).origin === location.origin)
+      .reduce((bytes, entry) => bytes + (entry as PerformanceResourceTiming).encodedBodySize, 0);
+  });
+  const transfer = commit && process.env.SITE_HOME_TRANSFER_BYTES;
+  expect(homeBytes).toBeGreaterThan(0);
+  await expect(values).toHaveText([
+    "Online",
+    "Astro · TypeScript",
+    shortCommit ?? "—",
+    deployed,
+    `${Number(transfer || homeBytes).toLocaleString("en-US")} B`,
+  ]);
   if (commit) {
     await expect(footer.getByRole("link", { name: shortCommit, exact: true })).toHaveAttribute(
       "href",
@@ -107,6 +124,17 @@ test("the Site status footer shows release evidence and reflows into two rows", 
     expect(await valueRows()).toBe(width <= 640 ? 2 : 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test("Home transfer also appears after navigating to Home from Projects", async ({ page }) => {
+  await page.goto("/projects/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }).click();
+  await expect(page.getByText("Home transfer", { exact: true }).locator("+ dd")).toHaveText(
+    /^[1-9][\d,]* B$/,
+  );
+  expect(await page.evaluate(() => performance.getEntriesByType("navigation")[0].name)).toMatch(
+    /\/projects\/$/,
+  );
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
