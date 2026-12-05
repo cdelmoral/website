@@ -4,7 +4,6 @@ import { join } from "node:path";
 const exceptions = new Set([
   "src/styles/tokens.css", // Canonical palette and Online indicator artwork.
   "src/components/Specimen.astro", // Shaded orange Menger sponge artwork from the approved reference.
-  "src/components/Badge.astro", // Legacy Discovery type labels pending the Procrastinate release.
 ]);
 
 const palette = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";

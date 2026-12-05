@@ -2,7 +2,7 @@
 
 Run `bun run dev` and open `/style-guide/` to review the editorial styles. The theme buttons in the footer switch between light, dark, and system appearance. The style guide is served only by the development server.
 
-`bun run lint` runs the editorial color check in CI. Put UI colors in `src/styles/tokens.css` and refer to the semantic variables or the Tailwind aliases. Artwork and data graphics may use literal colors when the colors are part of the image or carry data meaning. Keep those literals inside the asset under `public/artwork/` or document a focused exception in the lint script for inline artwork. The status indicator colors live alongside the palette and the text “Online” conveys the status. The existing Discovery badges retain their legacy colors pending the Procrastinate release.
+`bun run lint` runs the editorial color check in CI. Put UI colors in `src/styles/tokens.css` and refer to the semantic variables or the Tailwind aliases. Artwork and data graphics may use literal colors when the colors are part of the image or carry data meaning. Keep those literals inside the asset under `public/artwork/` or document a focused exception in the lint script for inline artwork. The status indicator colors live alongside the palette and the text “Online” conveys the status.
 
 The Mona Sans face comes from the [approved homepage prototype](https://github.com/cdelmoral/website/blob/344518f7440f72c28f70e28d6d583395108773ce/docs/redesign/homepage-site-status-prototype.html).
 
