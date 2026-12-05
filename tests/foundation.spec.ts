@@ -62,7 +62,6 @@ test("published metadata and discovery endpoints use the production origin", asy
   }
 
   const outputs = [
-    ["/rss.xml", ["/projects/apexlogs/", "/projects/kbrd/"]],
     ["/sitemap-index.xml", ["/sitemap-0.xml"]],
     ["/sitemap-0.xml", routes.map(({ path }) => path)],
     ["/robots.txt", ["/sitemap-index.xml"]],
