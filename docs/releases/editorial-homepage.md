@@ -11,10 +11,10 @@ The static footer displays a dash when release evidence is missing. A release bu
 | Variable | Evidence |
 | --- | --- |
 | `SITE_DEPLOYED_COMMIT` | Full 40-character SHA of the source revision serving the page |
-| `SITE_DEPLOYED_DATE` | UTC date as YYYY-MM-DD when the Pages workflow prepares the release |
+| `SITE_DEPLOYED_AT` | UTC timestamp as YYYY-MM-DDTHH:mm:ssZ when the Pages workflow prepares the release |
 | `SITE_HOME_TRANSFER_BYTES` | Compressed response body bytes for Home and its initial assets from a measured cold visit |
 
-The Pages workflow injects the source SHA and UTC release date into the artifact. On Home, JavaScript fills in Home transfer after the page and fonts load when the build did not supply a measurement. The browser adds the encoded response body sizes of the navigation and its same-origin resources. When entering Home from another page on the site, it counts resources requested since that navigation began. The number excludes headers and can include cached resources. If a measurement is unavailable, the footer shows a dash.
+The Pages workflow injects the source SHA and UTC release-preparation timestamp into the artifact. The Deployed field shows that timestamp to the minute with a UTC label. On Home, JavaScript fills in Home transfer after the page and fonts load when the build did not supply a measurement. The browser adds the encoded response body sizes of the navigation and its same-origin resources. When entering Home from another page on the site, it counts resources requested since that navigation began. The number excludes headers and can include cached resources. If a measurement is unavailable, the footer shows a dash.
 
 ## Specimen verification
 

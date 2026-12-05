@@ -6,8 +6,11 @@ const source = "https://github.com/cdelmoral/website";
 const revision = import.meta.env.SITE_DEPLOYED_COMMIT;
 const commit =
   typeof revision === "string" && /^[a-f0-9]{40}$/.test(revision) ? revision : undefined;
-const date = commit && import.meta.env.SITE_DEPLOYED_DATE;
-const deployed = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+const timestamp = commit && import.meta.env.SITE_DEPLOYED_AT;
+const deployed =
+  typeof timestamp === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(timestamp)
+    ? timestamp
+    : undefined;
 const transfer = commit && import.meta.env.SITE_HOME_TRANSFER_BYTES;
 const transferBytes =
   typeof transfer === "string" && /^[1-9]\d*$/.test(transfer) ? Number(transfer) : NaN;
@@ -34,7 +37,15 @@ const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
           </dd>
         </div>
         <div>
-          <dt>Deployed</dt><dd>{deployed ? <time datetime={deployed}>{deployed}</time> : "—"}</dd>
+          <dt>Deployed</dt><dd>
+            {
+              deployed ? (
+                <time datetime={deployed}>
+                  <span>{deployed.slice(0, 10)}</span>{" "}<span>{deployed.slice(11, 16)} UTC</span>
+                </time>
+              ) : "—"
+            }
+          </dd>
         </div>
         <div>
           <dt>Home transfer</dt><dd data-measure-home-transfer={measureHomeTransfer || undefined}>
@@ -217,6 +228,10 @@ const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
 
   dd a {
     margin-block: -0.8125rem;
+  }
+
+  time span {
+    white-space: nowrap;
   }
 
   .online {
