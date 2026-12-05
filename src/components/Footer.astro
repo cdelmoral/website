@@ -21,13 +21,7 @@ const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
 <footer>
   <Container>
     <div class="status editorial-label">
-      <div class="status-head">
-        <h2 id="site-status">Site status</h2>
-        <div class="footer-links">
-          <a href={source}>View source</a>
-          <a href="/rss.xml">RSS</a>
-        </div>
-      </div>
+      <h2 id="site-status">Site status</h2>
       <dl aria-labelledby="site-status">
         <div><dt>Status</dt><dd><span class="online">Online</span></dd></div>
         <div><dt>Stack</dt><dd>Astro · TypeScript</dd></div>
@@ -182,7 +176,6 @@ const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
     padding-block: 0.25rem var(--space-2);
   }
 
-  .status-head,
   .page-controls {
     display: flex;
     align-items: center;
@@ -191,17 +184,11 @@ const measureHomeTransfer = !hasTransferBytes && Astro.url.pathname === "/";
     gap: 0 var(--space-2);
   }
 
-  .status-head h2,
+  .status h2,
   dd {
     font-weight: 600;
   }
 
-  .footer-links {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .footer-links a,
   dd a {
     display: inline-flex;
     align-items: center;
